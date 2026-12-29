@@ -1,0 +1,40 @@
+
+name: Build Cryptids
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -q Cryptids_Ten_Encounters_1.21.11_Fabric_Demon.zip -d source
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Compile mod
+        run: |
+          cd source/cryptid_mod
+          gradle build
+
+      - name: Upload finished JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cryptids-Fabric-1.21.11
+          path: source/cryptid_mod/build/libs/cryptids-1.0.0.jar
