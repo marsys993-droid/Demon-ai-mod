@@ -15,9 +15,18 @@ jobs:
 
       - name: Extract ZIP
         run: |
-          unzip -q Cryptids_Ten_Encounters_1.21.11_Fabric_Demon.zip -d source
+          mkdir -p source
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
 
-      - name: Setup Java 21
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: ZIP archive not found!"
+            exit 1
+          fi
+
+          echo "Extracting $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d source
+
+      - name: Setup Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,4 +46,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Cryptids-Fabric-1.21.11
-          path: source/cryptid_mod/build/libs/cryptids-1.0.0.jar
+          path: source/cryptid_mod/build/libs/*.jar
+          if-no-files-found: error
+
